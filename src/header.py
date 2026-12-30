@@ -182,10 +182,8 @@ def get_torch_index_url(device_type: str, cuda_version: str = "") -> str:
 _BASE_DEPENDENCIES = [
     {"name": "Pillow", "import": "PIL", "pip": "Pillow", "required": True, "desc": "Image processing (pHash, format conversion)"},
     {"name": "NumPy", "import": "numpy", "pip": "numpy", "required": False, "desc": "Numerical operations for dedup"},
-    {"name": "inotify", "import": "inotify", "pip": "inotify", "required": False, "desc": "Filesystem change watching (Linux)"},
     {"name": "OpenCV", "import": "cv2", "pip": "opencv-python-headless", "required": False, "desc": "Video frame extraction & processing"},
     {"name": "ONNX", "import": "onnx", "pip": "onnx", "required": False, "desc": "ONNX model format for export"},
-    {"name": "onnxslim", "import": "onnxslim", "pip": "onnxslim", "required": False, "desc": "ONNX model optimization & slimming"},
 ]
 
 def get_dependencies(device_type: str = None) -> list[dict]:

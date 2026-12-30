@@ -403,7 +403,7 @@ function renderOnnxStep() {
         }).join('')}
       </select>
     </div>
-    <div><div class="sec-label" data-tip="Input image resolution baked into the ONNX model. Must match what Frigate expects (usually 640).">Image Size</div><input type="number" class="num-inp w-full" id="onnxImgsz" value="640" step="32"></div>
+    <div><div class="sec-label" data-tip="Input image resolution baked into the ONNX model. Must match what Frigate expects (usually 640).">Image Size</div><input type="number" class="num-inp w-full" id="onnxImgsz" value="${CONF.IMAGE_SIZE || 640}" step="32"></div>
     <div><div class="sec-label" data-tip="ONNX operator set version. 13 works with most runtimes. Higher may enable newer ops.">Opset</div><input type="number" class="num-inp w-full" id="onnxOpset" value="13"></div>
   </div>
 

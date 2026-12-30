@@ -1,0 +1,51 @@
+---
+name: Publish Image
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  publish:
+    name: Publish Image
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/${{ github.repository }}
+      PUSH: ${{ github.event_name != 'pull_request' }}
+      SOURCE_DATE_EPOCH: 0
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build ALICE
+        run: |
+          mkdir image
+          python3 builder.py --no-venv -o image/alice.py
+          cp LICENSE image/
+          printf 'FROM scratch\nCOPY alice.py LICENSE /\n' > image/Dockerfile
+          echo "VERSION=$(sed -n 's/^VERSION = "\(.*\)"$/\1/p' src/header.py)" >> "${GITHUB_ENV}"
+
+      - name: Log In To GHCR
+        if: env.PUSH == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: echo "${GH_TOKEN}" | docker login ghcr.io --username "${GITHUB_ACTOR}" --password-stdin
+
+      - name: Build And Push
+        run: |
+          docker buildx create --use
+          docker buildx build --provenance=false \
+            --label "org.opencontainers.image.source=${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}" \
+            --label "org.opencontainers.image.version=${VERSION}" \
+            --label "org.opencontainers.image.licenses=PolyForm-Noncommercial-1.0.0" \
+            --output "type=image,name=${IMAGE}:${VERSION},push=${PUSH},rewrite-timestamp=true" image

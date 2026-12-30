@@ -141,7 +141,7 @@ if __name__ == "__main__":
         import time as _time
         while True:
             background_warmer_tick()
-            _time.sleep(3)
+            _time.sleep(60)
 
     bw = threading.Thread(target=_background_warmer, daemon=True)
     bw.start()
