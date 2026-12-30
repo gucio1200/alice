@@ -360,7 +360,7 @@ def _start_polling_watchers():
         last_live_count = len(LIVE_ALL)
         last_video_count = len(VIDEO_LIST)
         while True:
-            time.sleep(2)
+            time.sleep(60)
             try:
                 new_list = build_image_list()
                 if len(new_list) != last_dataset_count:

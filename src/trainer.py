@@ -651,7 +651,7 @@ def trainer_train(model_path, epochs, batch_size, lr, lr_final, imgsz, freeze, a
             _ss("train")["progress"] = int(epoch / epochs * 100)
 
             # Loss from training
-            loss = trainer.loss_items if hasattr(trainer, 'loss_items') else None
+            loss = list((trainer.loss_items or {}).values()) or None
             epoch_data = {"epoch": epoch}
             if loss is not None:
                 try:
