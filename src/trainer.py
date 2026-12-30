@@ -107,9 +107,12 @@ def trainer_export_dataset(max_images=0):
     finally:
         conn.close()
 
+    known = {p.stem for p in Path(conf("DATASETS_ROOT")).glob("*/images/*/*")}
+    rows = [r for r in rows if known.isdisjoint((r[0], f"{r[1]}-{r[0]}"))]
+
     if not rows:
-        _ss_reset("export", running=False, progress=0, current=0, total=0, message="No events found")
-        return {"ok": False, "error": "No events with snapshots found"}
+        _ss_reset("export", running=False, progress=0, current=0, total=0, message="No new events found")
+        return {"ok": False, "error": "No new events with snapshots found"}
 
     # Limit: pick newest images, round-robin across cameras for even distribution
     if max_images > 0 and max_images < len(rows):
@@ -141,7 +144,7 @@ def trainer_export_dataset(max_images=0):
         os.makedirs(os.path.join(STATE["DATASET_DIR"], "labels", split), exist_ok=True)
 
     import random
-    camera_map = {}
+    camera_map = _load_camera_map()
     exported, skipped, existing = 0, 0, 0
 
     # Pre-compute train/val split — guarantee at least 1 val image
